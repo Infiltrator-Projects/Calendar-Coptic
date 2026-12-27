@@ -13,4 +13,4 @@ The native package has version `VERSION+native1`; the generic release uses `VERS
 The release workflow installs and tests the exact native `.run` on Ubuntu 24.04, qualifies the two uploaded artifacts, stages a draft release, verifies every remotely uploaded byte, and publishes that draft. Published releases are immutable; product changes require advancing `VERSION`. A rerun for a superseded main commit does not publish.
 
 
-The package uses the pinned Common manual renderer with `docs/GUIDE.json`. Build prerequisites include `jq` and Ghostscript (`ps2pdf`); neither is installed as provider payload.
+The release includes the verified `docs/GUIDE.pdf`. Maintainers refresh it from `docs/GUIDE.json` with `python3 common/tools/prepare-temporal-release.py` before committing a documentation change. Portable and native builds verify and copy the PDF directly.
