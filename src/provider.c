@@ -6,6 +6,9 @@
 #include <infiltratr/arithmetic.h>
 #include <infiltratr/core.h>
 #include <infiltratr/temporal_calendar.h>
+#ifndef _WIN32
+#include <langinfo.h>
+#endif
 
 #include <glib.h>
 #include <stdint.h>
@@ -13,8 +16,6 @@
 
 #include "calendar-arithmetic-internal.h"
 #include "calendar-types.h"
-#include "icu-calendar.h"
-#include "resource-format.h"
 #include "integer-math.h"
 
 #if defined(_WIN32)
@@ -25,8 +26,7 @@
 #define CALENDAR_RESOURCE_EXPORT
 #endif
 
-/* The ICU-backed formatter and the arithmetic callbacks share this
- * UTC-noon domain. Reject before narrowing extreme JDNs into civil fields. */
+/* Keep the established conversion limits on all operations. */
 static bool provider_jdn_supported(int64_t jdn)
 {
     return jdn >= INT64_C(2440588) - INT64_C(100000000) &&
@@ -107,11 +107,62 @@ provider_format(const InfiltratrTemporalCalendarProvider *provider,
                 size_t capacity,
                 size_t *length)
 {
-    InfiltratrTemporalCalendarFields checked;
-    if (!provider_fields(provider, jdn, &checked))
-        return false;
-    return resource_format_icu(
-        CALENDAR_CALENDAR_MODE_COPTIC, "coptic", jdn, part, buffer, capacity, length);
+    // Format the very same fields used for conversion and navigation.
+    InfiltratrTemporalCalendarFields date;
+    if (!buffer || capacity == 0U || part < INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_DAY ||
+        part > INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL ||
+        !provider_fields(provider, jdn, &date)) return false;
+    static const char *const months[] = {"Tout", "Baba", "Hator", "Kiahk", "Toba", "Amshir", "Baramhat", "Baramouda", "Bashans", "Paona", "Epep", "Mesra", "Nasie"};
+    if (date.month < 1 || (size_t)date.month > G_N_ELEMENTS(months)) return false;
+    const int w = (int)((jdn % 7 + 7) % 7);
+    static const char *const days[] = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+    const char *weekday = days[w];
+    const char *month = months[date.month - 1];
+#ifndef _WIN32
+    const char *day_name = nl_langinfo((nl_item)(DAY_1 + ((w + 1) % 7)));
+    if (day_name && *day_name && g_utf8_validate(day_name, -1, NULL)) weekday = day_name;
+#endif
+    const char *language = g_get_language_names()[0];
+    const gboolean local = language && strncmp(language, "ar", 2U) == 0;
+    if (local) {
+        static const char *const translated[] = {"توت", "بابه", "هاتور", "كيهك", "طوبه", "أمشير", "برمهات", "برموده", "بشنس", "بؤونه", "أبيب", "مسرى", "النسيء"};
+        static const char *const names[] = {"الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"};
+        weekday = names[w];
+        month = translated[date.month - 1];
+    }
+    char year[96];
+    const char *prefix = "";
+    g_snprintf(year, sizeof year, "%s%s%" G_GINT64_FORMAT, prefix, "", (gint64)date.year);
+    gchar *result = NULL;
+    switch (part) {
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_DAY: result = g_strdup_printf("%d", date.day); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_MONTH: result = g_strdup(month); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_YEAR: result = g_strdup(year); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_SHORT:
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL: {
+        const gboolean full = part == INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL;
+        result = g_strdup_printf("%s%s%d %s %s%s", full ? weekday : "", full ? ", " : "",
+                                 date.day, month, year, "");
+        break;
+    }
+    default: return false;
+    }
+    if (local) {
+        static const char *const digits[] = {"٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"};
+        GString *text = g_string_new(NULL);
+        for (const char *p = result; *p; ++p) {
+            if (*p >= '0' && *p <= '9') g_string_append(text, digits[*p - '0']);
+            else g_string_append_c(text, *p);
+        }
+        g_free(result);
+        result = g_string_free(text, FALSE);
+    }
+    const size_t size = strlen(result);
+    if (size >= capacity) { g_free(result); return false; }
+    memcpy(buffer, result, size + 1U);
+    if (length) *length = size;
+    g_free(result);
+    return true;
 }
 
 static bool
