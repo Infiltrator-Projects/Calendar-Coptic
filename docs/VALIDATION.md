@@ -1,3 +1,5 @@
+> Historical notes for the previous implementation at `1a145ea59297`. See the [current build and test](../README.md#build-and-test).
+
 # Coptic Calendar — copy validation
 
 ## Completed checks
