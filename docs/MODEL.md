@@ -1,6 +1,6 @@
 # Coptic Calendar · model
 
-[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
+[Reference manual, reconstruction and verification (PDF)](GUIDE.pdf)
 
 The Coptic calendar preserves the Egyptian pattern with a fixed four-year intercalation. Its Era of the Martyrs begins with the Diocletian era at Julian 29 August 284. Tout starts the year. The additional short month is a period in its own right.
 
