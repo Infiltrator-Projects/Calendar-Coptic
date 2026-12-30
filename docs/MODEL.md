@@ -1,46 +1,9 @@
-# Coptic Calendar — computational and historical model
+# Coptic Calendar · model
 
-| Field | Value |
-| --- | --- |
-| Stable provider ID | `coptic` |
-| Resource kind | `calendar` |
-| Canonical compiled name | `Coptic Calendar.so` |
-| Intended installation | `/System/Resources/Calendars/Coptic Calendar.so` |
+[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
 
-## Maintained model
+The Coptic calendar preserves the Egyptian pattern with a fixed four-year intercalation. Its Era of the Martyrs begins with the Diocletian era at Julian 29 August 284. Tout starts the year. The additional short month is a period in its own right.
 
-Alexandrian/Coptic chronology with thirteen months and its leap cycle.
+Epoch E is day 1825030, the first day of year 1 on the underlying count. Use A(Y)=E+365(Y−1)+floor(Y/4). Years congruent to 3 modulo 4 add a sixth day after the five epagomenal days. The cycle is 1461 days. The last day of the short period is obtained from the next year start minus one.
 
-## Historical scope / fidelity limitation
-
-**Implemented interpretation:** Alexandrian/Coptic arithmetic.
-
-**Fidelity boundary:** This is not a general ancient Egyptian civil or regnal chronology.
-
-This is an account of the implemented model, not a claim that a particular mathematical projection was observed or officially used in every historical period. Where the source model uses approximations, retrospective continuation or external ICU/CLDR authorities, that distinction must remain explicit.
-
-## Observable behaviour
-
-The provider owns fields, localized formatting, period starts and navigation. Field extraction determines the supported date domain; every other operation must reject the same invalid input. Switching calendar presentation cannot rewrite canonical instants or event ordering.
-
-## Unsupported inputs and reproducibility
-
-Missing providers are unavailable; consumers must not substitute a different provider with a similar name. Malformed or out-of-range inputs must return an explicit failure without modifying outputs. Module metadata must convey its true ID and kind, independent of filename ordering.
-
-## Provenance
-
-The model and boundary above are documented from the current resource build map, Calendar model matrix and Common historical-fidelity audit. Independent qualification and unresolved limitations are now recorded in [the forensic audit](FORENSIC-AUDIT.md).
-
-- [Libraries/Common temporal sources](https://github.com/Infiltrator-Projects/Libraries/tree/main/resources/temporal)
-- [Current canonical build catalogue](https://github.com/Infiltrator-Projects/Libraries/blob/main/resources/temporal/Makefile)
-- [Calendar chronology and clock models](https://github.com/Infiltrator-Projects/Calendar/blob/main/docs/MODELS.md)
-- [Historical fidelity audit](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_HISTORICAL_FIDELITY.md)
-- [Temporal discovery and executable provider ABI](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_PROVIDERS.md)
-
-## Source copy status
-
-The model-specific implementation and required helpers are now copied into this repository. Its behaviour was compared with the original Common 1.19.78 provider; this adds copy-regression evidence, not a new independent historical audit. See [source provenance](../SOURCE.md) and [validation results](../VALIDATION-RESULTS.json). The original Common implementation remains in place.
-
-## Display and dependencies
-
-The module uses its own calculated fields for all five display formats. It uses GLib and the system C library, with no ICU build or runtime requirement. Month and era data are part of the provider. English is the fallback for calendar-specific names without a matching translation.
+Form twelve 30-day months and a thirteenth short period. The offset of a valid date is 30(M−1)+D−1. For decoding, find A(Y)≤J<A(Y+1) then divide J−A(Y) by 30. Add one to quotient and remainder to obtain month and day. Keep the short month ordinary in the special field. For Y>0 return auxiliary 1 and Y. For earlier dates return auxiliary 0 and 1−Y.
