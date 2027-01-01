@@ -62,7 +62,6 @@
   "model": "The provider uses JDN 1825030 as the arithmetic epoch. For arithmetic year y, month m and day d, JDN = 1825030 - 1 + 365*(y-1) + floor(y/4) + 30*(m-1) + d. The inverse year is floor((4*(JDN-1825030)+1463)/1461). The underlying day coordinate is independent of the displayed era.",
   "limits": "This is the Coptic/Alexandrian arithmetic model, not ancient Egyptian regnal chronology. Month names vary by transliteration; Julian/Gregorian correspondences shift.",
   "sources": [
-    "https://www.timeanddate.com/calendar/coptic-calendar.html",
     "https://github.com/Infiltrator-Projects/Calendar-Coptic",
     "Arithmetic implementation: https://github.com/Infiltrator-Projects/Calendar-Coptic/blob/main/src/calendars/engine/calendar-arithmetic-coptic.c"
   ]

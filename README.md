@@ -2,9 +2,9 @@
 
 The Coptic calendar preserves the Egyptian pattern with a fixed four-year intercalation. Its Era of the Martyrs begins with the Diocletian era at Julian 29 August 284. Tout starts the year. The additional short month is a period in its own right.
 
-The InfiltratorOS calendar resource `coptic` implements the rules in the [Coptic Calendar manual](docs/GUIDE.pdf). The PDF includes the historical convention, calculations, numerical limits, worked examples, vocabulary, public interface, reconstruction procedure, tests and sources.
+The InfiltratorOS calendar resource `coptic` implements the rules in the [Coptic Calendar manual](docs/GUIDE.pdf). The PDF includes the historical convention, calculations, numerical limits, worked examples, vocabulary, public interface, reconstruction procedure and tests.
 
-- [History, cultural use, regional variants and annotated sources](docs/HISTORY.md) · also in the [manual](docs/GUIDE.pdf#page=14) from page 14
+- [History, cultural use and regional variants](docs/HISTORY.md) · also in the [manual](docs/GUIDE.pdf#page=14) from page 14
 - [Source history](SOURCE.md)
 
 ## Build and verify
