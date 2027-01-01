@@ -23,3 +23,7 @@ The portable resource is `build/Coptic Calendar.so`. Use `make deb` in a clean G
 ## Model boundary
 
 Calendar conversion supplies the civil date. Liturgical observance and Easter tables are separate calculations. The relative offset to Gregorian September changes at Gregorian century exceptions.
+
+## Installed files
+
+The portable and native packages install `/System/Libraries/Calendars/Coptic.so` and `/System/Resources/Manuals/Calendars/Coptic.pdf`. The package identifier remains `calendar-coptic`.
